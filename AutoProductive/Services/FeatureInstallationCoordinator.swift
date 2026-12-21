@@ -17,7 +17,7 @@ struct FeatureInstallationCoordinator {
     }
     private struct SelfTest: Decodable { let feature: String; let api: Int }
 
-    let repository: FeaturePackageRepository
+    var repository: FeaturePackageRepository
     let generations: FeaturePackageGenerations
 
 

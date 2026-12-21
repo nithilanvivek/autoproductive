@@ -13,6 +13,7 @@ struct FeatureInstallationView: View {
     let onCancel: (() -> Void)?
 
     @State private var session: FeatureInstallationSession?
+    @State private var usingWebsite = false
     @State private var isLoading = true
     @State private var isInstalling = false
     @State private var completed = false
@@ -94,6 +95,14 @@ struct FeatureInstallationView: View {
                 .padding()
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if usingWebsite {
+                Label(completed ? "Feature files were verified using the nithi.land backup." :
+                        "GitHub download failed. Using the verified backup on nithi.land.",
+                      systemImage: "arrow.triangle.2.circlepath")
+                    .font(.callout).foregroundStyle(.secondary).padding(10)
+            }
+        }
         .frame(minWidth: 760, idealWidth: 860, minHeight: 440)
         .task { await load() }
         .onDisappear { installTask?.cancel() }
@@ -143,9 +152,12 @@ struct FeatureInstallationView: View {
 
     @MainActor private func load() async {
         isLoading = true
+        usingWebsite = false
         message = nil
         do {
-            session = try await FeatureInstallationSession.begin(installer: installer, expected: expected, previous: previous)
+            session = try await FeatureInstallationSession.begin(installer: installer, expected: expected, previous: previous) { [usingWebsite = $usingWebsite] in
+                usingWebsite.wrappedValue = true
+            }
         } catch is CancellationError {
             return
         } catch {

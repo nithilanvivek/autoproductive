@@ -34,6 +34,13 @@ final class StubProtocol: URLProtocol {
         check(!FeaturePackageDownloader.trustedURL(URL(string: "https://example.com/apps/autoproductive/x")!), "Other hosts rejected")
         check(!FeaturePackageDownloader.trustedURL(URL(string: "https://nithi.land/apps/autoproductive/%2e%2e/x")!), "Encoded traversal rejected")
         check(!FeaturePackageDownloader.trustedURL(URL(string: "http://nithi.land/apps/autoproductive/x")!), "Plain HTTP rejected")
+        let feature = URL(string: base + "packages/1.0-release/x86_64/action.wait.package")!
+        check(FeaturePackageDownloader.githubURL(for: feature)?.absoluteString == "https://github.com/nithilanvivek/autoproductive/releases/download/features-1.0-release/x86_64-action.wait.package", "Intel mirror path")
+        check(FeaturePackageDownloader.githubURL(for: URL(string: base + "releases/other/arm64/features.json")!) == nil, "Unknown releases remain website-only")
+        check(FeaturePackageDownloader.trustedAssetRedirect(URL(string: "https://release-assets.githubusercontent.com/github-production-release-asset/1/test?download=true")!), "GitHub asset redirect")
+        for url in ["https://example.com/github-production-release-asset/1/", "https://github.com/login", "http://release-assets.githubusercontent.com/github-production-release-asset/1/", "https://release-assets.githubusercontent.com/other"] {
+            check(!FeaturePackageDownloader.trustedAssetRedirect(URL(string: url)!), "Reject unrelated redirect")
+        }
         print("Passed \(checks) feature downloader checks.")
     }
 }

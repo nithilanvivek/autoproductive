@@ -22,8 +22,11 @@ struct FeatureInstallationSession {
     private let installer: FeatureInstallationCoordinator
 
     static func begin(installer: FeatureInstallationCoordinator, expected: Set<String>,
-                      previous: FeatureSelectionState?) async throws -> Self {
+                      previous: FeatureSelectionState?, onFallback: (@MainActor @Sendable () -> Void)? = nil) async throws -> Self {
+        var installer = installer
+        installer.repository.onFallback = onFallback
         let catalogue = try await installer.repository.catalogue()
+        installer.repository.useWebsite = catalogue.useWebsite
         let packages = Dictionary(uniqueKeysWithValues: catalogue.manifest.packages.map { ($0.id, $0) })
         let missing = expected.subtracting(packages.keys)
         guard missing.isEmpty else { throw SessionError.unavailable(missing) }

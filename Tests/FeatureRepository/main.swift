@@ -50,6 +50,11 @@ final class StubProtocol: URLProtocol {
         do { _ = try await repo.prepare(ids: ["tool.keepAwake"]); fatalError("Corrupt data must fail") } catch FeaturePackageStore.StoreError.invalidContent {}
         let remaining = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
         guard remaining.count == 1, remaining[0].standardizedFileURL.path == result.directory.standardizedFileURL.path else { fatalError("Failure must remove temporary staging") }
+        let cancelled = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await repo.prepare(ids: [package.id])
+        }
+        do { _ = try await cancelled.value; fatalError("Cancellation was ignored") } catch is CancellationError {}
         print("Passed feature repository selection, verification and cleanup checks.")
     }
 }

@@ -4,7 +4,13 @@ AutoProductive combines configurable automations with productivity tools for mac
 
 Download and learn more at [nithi.land](https://nithi.land/projects/autoproductive/). The [privacy policy](https://nithi.land/privacy/autoproductive/) describes local data, permissions, updates and optional problem reports.
 
-## VirusTotal report
+## Feature downloads in 1.2
+
+When you add or remove features, AutoProductive first requests the signed catalog and the required packages from [GitHub Releases](https://github.com/nithilanvivek/autoproductive/releases/tag/features-1.0-release). If GitHub times out, returns an error or sends a file that fails verification, AutoProductive shows a message and switches to nithi.land for the rest of that change. It tries GitHub again the next time you open feature management.
+
+Both sources use the same signed catalog for your Mac’s processor. The app checks package sizes and SHA-256 digests and tests the selected components before switching to the new selection. Cancelling a download or losing both sources leaves your earlier selection in place.
+
+## Previous release (1.1)
 
 The [VirusTotal report for the AutoProductive 1.1 DMG](https://www.virustotal.com/gui/file/b710f32c22ecedb58d3aa60de609f2d5d804d449498cdc9b2f435c806327f71e?nocache=1) corresponds to the [1.1 release download](https://github.com/nithilanvivek/autoproductive/releases/tag/v1.1).
 

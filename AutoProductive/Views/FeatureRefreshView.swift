@@ -6,6 +6,7 @@ struct FeatureRefreshView: View {
     let installer: FeatureInstallationCoordinator
     let previous: FeatureSelectionState
     var refreshPackages = true
+    @State private var usingWebsite = false
     @State private var working = true
     @State private var message: String?
     @State private var readyToRestart = false
@@ -22,6 +23,9 @@ struct FeatureRefreshView: View {
                 .font(.title2.bold())
             Text(message ?? "Your feature choices and automations will be kept on this Mac.")
                 .foregroundStyle(.secondary)
+            if working && usingWebsite {
+                Text("GitHub download failed. Using the verified backup on nithi.land.").font(.callout)
+            }
             if !working {
                 if readyToRestart {
                     Button("Restart AutoProductive") { restart() }.buttonStyle(.borderedProminent)
@@ -38,10 +42,13 @@ struct FeatureRefreshView: View {
     @MainActor private func refresh() async {
         guard !readyToRestart else { return }
         working = true
+        usingWebsite = false
         message = nil
         do {
             if refreshPackages {
-                let session = try await FeatureInstallationSession.begin(installer: installer, expected: expected, previous: previous)
+                let session = try await FeatureInstallationSession.begin(installer: installer, expected: expected, previous: previous) { [usingWebsite = $usingWebsite] in
+                    usingWebsite.wrappedValue = true
+                }
                 try await session.refreshSelected()
             }
             readyToRestart = true
